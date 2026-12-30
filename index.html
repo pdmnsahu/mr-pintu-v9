@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#C0143C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mr Pintu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Mr Pintu - Daily Expenses</title>
+<style>
+:root{
+  --brand:#C0143C; --brand-d:#9F0F30; --brand-soft:#FDE8EE;
+  --bg:#F8F9FB; --card:#FFFFFF; --text:#0F172A; --muted:#64748B;
+  --border:#E2E8F0; --green:#15803D; --red:#B91C1C; --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"DM Sans",Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.brand b{font-size:16px;letter-spacing:.3px;color:var(--brand)}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.datebox{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;font-size:12px}
+h2{font-size:15px;margin:26px 0 10px}
+h3.sec{font-size:14px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.stat .l{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.stat .v{font-size:20px;font-weight:700;margin-top:5px}
+.stat .v.brand{color:var(--brand)}
+.stat .v.neg{color:var(--red)}
+.stat .s{color:var(--muted);font-size:12px;margin-top:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:600}
+input,select{font:inherit;padding:10px 11px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);min-width:0;width:100%;font-size:15px}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
+.hint{font-size:11px;color:var(--muted);font-weight:400}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:var(--brand-soft);color:var(--brand);border:0;border-radius:999px;padding:5px 10px;font-weight:600;font-size:12px;cursor:pointer;font-family:inherit}
+.chip.plain{background:#EEF2F6;color:var(--muted)}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:14px;white-space:nowrap;font-family:inherit}
+.btn:hover{background:var(--brand-d)}
+.btn.ghost{background:#fff;color:var(--text);border:1px solid var(--border)}
+.btn.ghost:hover{background:var(--bg)}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #FECACA;padding:5px 10px;font-size:12px}
+.toolbar{display:flex;gap:10px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.saved{color:var(--green);font-size:12px;font-weight:600;margin-right:auto}
+.tablewrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:auto;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tfoot td{background:#FAFBFC;font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--brand-soft);color:var(--brand)}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.muted{color:var(--muted)}
+.neg{color:var(--red);font-weight:600}
+.range{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.range label{min-width:140px;flex:1}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.summaryline{background:var(--brand-soft);color:var(--brand);font-weight:600;padding:8px 12px;border-radius:8px;margin-bottom:14px;font-size:13px}
+@media(max-width:700px){.two{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:60}
+.toast.show{display:block}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:18px;overflow-x:auto}
+.tabbtn{background:none;border:0;padding:10px 14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabbtn:hover{color:var(--text)}
+.tabbtn.active{color:var(--brand);border-bottom-color:var(--brand)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.narrow{max-width:520px}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px}
+.actions .btn{padding:14px 12px;font-size:14px;text-align:center}
+.newbox{display:none;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand"><svg class="logo" viewBox="0 0 512 512" role="img" aria-label="Mr Pintu logo">
+  <rect width="512" height="512" rx="112" fill="#C0143C"/>
+  <circle cx="256" cy="256" r="178" fill="#FFFFFF"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#C0143C" stroke-width="8" stroke-dasharray="2 18" stroke-linecap="round"/>
+  <!-- fork -->
+  <rect x="182" y="140" width="7" height="62" rx="3.5" fill="#C0143C"/>
+  <rect x="195" y="140" width="7" height="62" rx="3.5" fill="#C0143C"/>
+  <rect x="208" y="140" width="7" height="62" rx="3.5" fill="#C0143C"/>
+  <rect x="182" y="196" width="33" height="22" rx="10" fill="#C0143C"/>
+  <rect x="192" y="210" width="13" height="162" rx="6.5" fill="#C0143C"/>
+  <!-- knife -->
+  <path d="M306 270 L306 190 Q306 150 313 132 Q320 150 320 190 L320 270 Z" fill="#C0143C"/>
+  <rect x="306" y="266" width="14" height="106" rx="7" fill="#C0143C"/>
+</svg><div><b>MR PINTU</b><small>Daily Expenses</small></div></div>
+    <div class="datebox">Showing entries for
+      <input type="date" id="workDate" style="width:auto" onchange="render()">
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tabbtn active" data-tab="dashboard" onclick="showTab('dashboard')">Dashboard</button>
+    <button class="tabbtn" data-tab="expenses" onclick="showTab('expenses')">Expenses</button>
+    <button class="tabbtn" data-tab="cash" onclick="showTab('cash')">Cash</button>
+    <button class="tabbtn" data-tab="payroll" onclick="showTab('payroll')">Payroll</button>
+    <button class="tabbtn" data-tab="salary" onclick="showTab('salary')">Salary</button>
+    <button class="tabbtn" data-tab="reports" onclick="showTab('reports')">Reports</button>
+    <button class="tabbtn" data-tab="backup" onclick="showTab('backup')">Backup</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section class="tab-panel active" id="tab-dashboard">
+    <div class="actions">
+      <button class="btn" onclick="quickGo('expenses','ex_amt')">+ Add expense</button>
+      <button class="btn" onclick="quickGo('cash','c_close')">Record cash count</button>
+      <button class="btn" onclick="quickGo('payroll')">Mark attendance</button>
+      <button class="btn" onclick="quickGo('expenses','p_vendor')">Pay supplier</button>
+      <button class="btn" onclick="quickGo('salary','pay_staff')">Pay salary</button>
+      <button class="btn ghost" onclick="quickGo('reports')">View reports</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="l">Spent on <span class="dl"></span></div><div class="v brand" id="sSpent">—</div><div class="s" id="sCount"></div></div>
+      <div class="stat"><div class="l">Cash in drawer</div><div class="v" id="sCash">—</div><div class="s" id="sCashNote"></div></div>
+      <div class="stat"><div class="l">Money still to pay</div><div class="v neg" id="sOwed">—</div><div class="s">As of <span class="dl"></span></div></div>
+    </div>
+
+
+    <h2>Owed to suppliers</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Supplier</th><th class="num">Total bills</th><th class="num">Total paid</th><th class="num">Still to pay</th><th></th></tr></thead>
+      <tbody id="vendorRows"></tbody>
+    </table></div>
+  </section>
+
+  <!-- EXPENSES -->
+  <section class="tab-panel" id="tab-expenses">
+    <div class="card">
+      <h3>Add an expense</h3>
+      <div class="grid">
+        <label>Type of expense<select id="ex_cat"></select></label>
+        <label>Item <span class="hint">(e.g. Rice)</span><select id="ex_item"></select><input id="ex_item_new" class="newbox" placeholder="Type the new item name" autocomplete="off"></label>
+        <label>Quantity <span class="hint">(optional)</span><input id="ex_qty" type="text" inputmode="decimal" placeholder="e.g. 5" autocomplete="off" onfocus="this.select()"></label>
+        <label>Unit<select id="ex_unit"><option value="">—</option><option>kg</option><option>g</option><option>litre</option><option>ml</option><option>piece</option><option>packet</option><option>dozen</option></select></label>
+        <label>Supplier<select id="ex_supplier"></select><input id="ex_supplier_new" class="newbox" placeholder="Type the new supplier name" autocomplete="off"></label>
+        <label>Payment<select id="ex_pay"><option value="credit">Owed to supplier (pay later)</option><option value="paid">Paid now</option></select></label>
+        <label>How much (₹)<input id="ex_amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" onfocus="this.select()"></label>
+        <label>Note (optional)<input id="ex_note" placeholder="" autocomplete="off"></label>
+      </div>
+      <div class="quick">
+        <button class="chip" onclick="quickAdd('ex_amt',100)">+100</button>
+        <button class="chip" onclick="quickAdd('ex_amt',500)">+500</button>
+        <button class="chip" onclick="quickAdd('ex_amt',1000)">+1000</button>
+        <button class="chip plain" onclick="setVal('ex_amt','')">Clear amount</button>
+      </div>
+      <div class="toolbar"><span class="saved" id="savedEx"></span><button class="btn" onclick="saveExpense()">Save expense</button></div>
+    </div>
+
+    <p id="salNote" class="muted" style="margin:0 0 10px"></p>
+    <h2>Expenses for <span class="dl"></span></h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Type</th><th>Item</th><th>Quantity</th><th>Supplier</th><th>Note</th><th class="num">Amount</th><th></th></tr></thead>
+      <tbody id="expRows"></tbody>
+    </table></div>
+
+    <h2>Pay a supplier</h2>
+    <div class="card narrow">
+      <p class="muted" style="margin:0 0 12px">Enter the total you paid. It reduces what you still owe that supplier.</p>
+      <div class="grid">
+        <label>Supplier<select id="p_vendor"></select></label>
+        <label>Amount you paid (₹)<input id="p_amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" onfocus="this.select()"></label>
+      </div>
+      <div class="toolbar"><span class="saved" id="savedPay"></span><button class="btn" onclick="addPayment()">Save payment</button></div>
+    </div>
+    <h3 class="sec">Recent supplier payments</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Date</th><th>Supplier</th><th>Type</th><th class="num">Amount</th><th></th></tr></thead>
+      <tbody id="recRows"></tbody>
+    </table></div>
+  </section>
+
+  <!-- CASH -->
+  <section class="tab-panel" id="tab-cash">
+    <div class="card narrow">
+      <h3>Cash at closing</h3>
+      <p class="muted" style="margin:0 0 12px">Count the cash in the drawer at the end of the day for <span class="dl"></span>.</p>
+      <div class="grid">
+        <label>Cash counted at closing (₹)<input id="c_close" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" onfocus="this.select()"></label>
+      </div>
+      <div class="quick">
+        <button class="chip" onclick="quickAdd('c_close',500)">+500</button>
+        <button class="chip" onclick="quickAdd('c_close',1000)">+1000</button>
+        <button class="chip plain" onclick="setVal('c_close','')">Clear amount</button>
+      </div>
+      <div class="toolbar"><span class="saved" id="savedCash"></span><button class="btn" onclick="saveCash()">Save closing cash</button></div>
+    </div>
+  </section>
+
+  <!-- PAYROLL -->
+  <section class="tab-panel" id="tab-payroll">
+    <div class="two">
+      <div class="card">
+        <h3>Add a staff member</h3>
+        <div class="grid">
+          <label>Name<input id="st_name" placeholder="Staff name" autocomplete="off"></label>
+          <label>Pay per day (₹)<input id="st_rate" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" onfocus="this.select()"></label>
+        </div>
+        <div class="toolbar"><span class="saved" id="savedStaff"></span><button class="btn" onclick="addStaff()">Add staff</button></div>
+      </div>
+      <div class="card">
+        <h3>Mark attendance for <span class="dl"></span></h3>
+        <p class="muted" style="margin:0 0 10px">Choose Present, Half day, or Absent for each person. Half day counts as 0.5 days.</p>
+        <div class="tablewrap" style="margin:0 0 10px"><table>
+          <tbody id="attRows"></tbody>
+        </table></div>
+        <div class="toolbar"><button class="btn ghost" onclick="markAllPresent()">Mark everyone present</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="range" style="margin-bottom:10px">
+        <label>Month for pay<input type="month" id="pr_month" onchange="renderPayroll()"></label>
+      </div>
+      <div class="tablewrap" style="margin:0"><table>
+        <thead><tr><th>Staff</th><th class="num">Pay per day</th><th class="num">Days worked</th><th class="num">Earned</th><th class="num">Already paid</th><th class="num">Still due</th><th></th></tr></thead>
+        <tbody id="payRows"></tbody>
+      </table></div>
+    </div>
+
+    <h2 style="font-size:13px;margin:0 0 8px;color:var(--muted)">Staff list</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th class="num">Pay per day</th><th></th></tr></thead>
+      <tbody id="stRows"></tbody>
+    </table></div>
+    <h2 style="font-size:13px;margin:16px 0 8px;color:var(--muted)">Hidden staff</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th class="num">Pay per day</th><th></th></tr></thead>
+      <tbody id="hidRows"></tbody>
+    </table></div>
+  </section>
+
+  <!-- SALARY -->
+  <section class="tab-panel" id="tab-salary">
+    <div class="two">
+      <div class="card">
+        <h3>Pay salary</h3>
+        <div class="grid">
+          <label>Staff<select id="pay_staff" onchange="fillDue()"></select></label>
+          <label>Amount paid (₹)<input id="pay_amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" onfocus="this.select()"></label>
+        </div>
+        <div class="quick"><button class="chip" onclick="fillDue()">Fill in amount still due</button></div>
+        <div class="toolbar"><span class="saved" id="savedSal"></span><button class="btn" onclick="savePayment()">Save salary payment</button></div>
+      </div>
+      <div class="card">
+        <h3>Recent salary payments</h3>
+        <div class="tablewrap" style="margin:0"><table>
+          <thead><tr><th>Date</th><th>Staff</th><th class="num">Amount</th><th></th></tr></thead>
+          <tbody id="payHist"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- REPORTS -->
+  <section class="tab-panel" id="tab-reports">
+    <div class="card">
+      <div class="presets">
+        <button class="chip" onclick="presetRange('today')">Today</button>
+      <button class="chip" onclick="presetRange('week')">Last 7 days</button>
+        <button class="chip" onclick="presetRange('thisMonth')">This month</button>
+        <button class="chip" onclick="presetRange('lastMonth')">Last month</button>
+      </div>
+      <div class="range">
+        <label>Month<input type="month" id="rMonth" onchange="monthPicked()"></label>
+        <label>From date<input type="date" id="rFrom" onchange="renderReport()"></label>
+        <label>To date<input type="date" id="rTo" onchange="renderReport()"></label>
+      </div>
+      <div class="range">
+        <label>Item <span class="hint">(choose one, or All)</span><select id="rItem" onchange="renderReport()"></select></label>
+        <label>Supplier <span class="hint">(choose one, or All)</span><select id="rSupplier" onchange="renderReport()"></select></label>
+      </div>
+      <div class="summaryline" id="rSummary"></div>
+      <div class="stats" id="rStats"></div>
+
+      <div class="two">
+        <div>
+          <h3 class="sec" id="rBreakHead">By item</h3>
+          <div class="tablewrap" style="margin:0"><table>
+            <thead><tr><th id="rBreakCol">Item</th><th class="num">Total spent</th><th class="num">Quantity</th></tr></thead>
+            <tbody id="rBreak"></tbody>
+          </table></div>
+        </div>
+        <div>
+          <h3 class="sec">By type of expense</h3>
+          <div class="tablewrap" style="margin:0"><table>
+            <thead><tr><th>Type</th><th class="num">Total spent</th></tr></thead>
+            <tbody id="rCats"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <h3 class="sec">Individual expenses</h3>
+      <div class="tablewrap" style="margin:0"><table>
+        <thead><tr><th>Date</th><th>Item</th><th>Quantity</th><th>Supplier</th><th>Type</th><th>Note</th><th class="num">Amount</th></tr></thead>
+        <tbody id="rEntries"></tbody>
+      </table></div>
+
+      <div class="two">
+        <div>
+          <h3 class="sec">Supplier balances at end date</h3>
+          <div class="tablewrap" style="margin:0"><table>
+            <thead><tr><th>Supplier</th><th class="num">Still to pay</th></tr></thead>
+            <tbody id="rVendors"></tbody>
+          </table></div>
+        </div>
+        <div>
+          <h3 class="sec">Day by day</h3>
+          <div class="tablewrap" style="margin:0"><table>
+            <thead><tr><th>Date</th><th class="num">Spent</th><th class="num">Cash at closing</th></tr></thead>
+            <tbody id="rDays"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="toolbar"><button class="btn ghost" onclick="exportCSV()">Download report (opens in Excel)</button></div>
+    </div>
+  </section>
+  <!-- BACKUP -->
+  <section class="tab-panel" id="tab-backup">
+    <p id="backupMsg" style="font-weight:600;min-height:20px;margin:0 0 12px"></p>
+    <div class="card narrow">
+      <h3>Save a backup</h3>
+      <p class="muted" style="margin:0 0 12px">Download all data from this device as one file. Keep it somewhere safe.</p>
+      <div class="toolbar" style="margin-top:0"><button class="btn" onclick="exportBackup()">Download backup file</button></div>
+    </div>
+    <div class="card narrow">
+      <h3>Restore from a backup</h3>
+      <p class="muted" style="margin:0 0 12px">Choose a backup file. This replaces all data currently on this device.</p>
+      <input type="file" id="importFile" accept="application/json,.json" onchange="restorePending=false;backupMsg('',false)">
+      <div class="toolbar"><button class="btn" onclick="importBackup()">Restore backup</button></div>
+    </div>
+    <div class="card narrow" style="border-color:#FECACA">
+      <h3 style="color:var(--red)">Delete all data</h3>
+      <p class="muted" style="margin:0 0 12px">Removes every expense, cash count, supplier, bill, payment, staff member, and attendance record on this device. This cannot be undone.</p>
+      <label>Type DELETE to confirm<input id="wipeText" placeholder="DELETE" autocomplete="off" autocapitalize="characters"></label>
+      <div class="toolbar"><button class="btn danger" onclick="wipeAll()">Delete all data</button></div>
+    </div>
+  </section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Helpers ---------- */
+const $ = s => document.getElementById(s);
+const num = n => Number(n) || 0;
+const rd2 = n => Math.round(num(n) * 100) / 100;
+const inr = n => "₹" + rd2(n).toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2});
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const todayISO = () => iso(new Date());
+const fmtDate = d => new Date(d + "T00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const CATS = ["Raw materials","Rent","Utilities","Other"];
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2000); }
+function flash(id){ const el=$(id); el.textContent="✓ Saved"; setTimeout(()=>el.textContent="",2000); }
+function setVal(id,v){ $(id).value = v; }
+function quickAdd(id,amt){ $(id).value = cleanAmt(String(num(parseFloat(cleanAmt($(id).value)||0) + amt))); }
+
+/* Keep only digits and one decimal point, max 2 decimals, no leading zeros.
+   Applied on save, not while typing. */
+function cleanAmt(s){
+  s = String(s).replace(/[^0-9.]/g, "");
+  const dot = s.indexOf(".");
+  let whole = dot === -1 ? s : s.slice(0, dot);
+  let dec = dot === -1 ? "" : s.slice(dot + 1).replace(/\./g, "").slice(0, 2);
+  whole = whole.replace(/^0+(?=\d)/, "");
+  return dot === -1 ? whole : whole + "." + dec;
+}
+function parseAmt(s){
+  const v = parseFloat(cleanAmt(s));
+  return (isNaN(v) || v < 0 || v > 10000000) ? NaN : rd2(v);
+}
+
+/* Add a name to a saved list if it is new (ignoring capitals and spaces).
+   Returns the saved spelling, so "rice" and "Rice" become one item. */
+function canon(list, name){
+  name = name.trim().replace(/\s+/g, " ");
+  if (!name) return "";
+  const found = list.find(x => x.toLowerCase() === name.toLowerCase());
+  if (found) return found;
+  list.push(name);
+  list.sort((a,b) => a.localeCompare(b));
+  return name;
+}
+
+/* ---------- Dropdowns with "+ Add new" ---------- */
+function fillPick(id, list, placeholder, dflt){
+  const sel = $(id), cur = sel.value;
+  sel.innerHTML = `<option value="">${placeholder}</option>`
+    + list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("")
+    + `<option value="__new__">+ Add new…</option>`;
+  if (cur && (list.includes(cur) || cur === "__new__")) sel.value = cur;
+  else if (dflt && list.includes(dflt)) sel.value = dflt;
+  else sel.value = "";
+  sel.onchange = () => toggleNew(id);
+  toggleNew(id);
+}
+function toggleNew(id){
+  const box = $(id + "_new");
+  if (box) box.style.display = $(id).value === "__new__" ? "block" : "none";
+}
+
+/* ---------- Storage (this device only) ---------- */
+const KEY = "rasoi.tracker.v5";
+let data = Object.assign({expenses:[], cash:{}, bills:[], payments:[], suppliers:[], items:[], staff:[], attendance:{}, salary:[]},
+  JSON.parse(localStorage.getItem(KEY) || "{}"));
+data.expenses.forEach(e => { if (e.payee && !e.supplier) e.supplier = e.payee; });
+const prefs = JSON.parse(localStorage.getItem(KEY + ".prefs") || "{}");
+function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+function savePrefs(){ localStorage.setItem(KEY + ".prefs", JSON.stringify(prefs)); }
+
+/* ---------- Dates ---------- */
+const workDate = () => $("workDate").value || todayISO();
+const inRange = (d, a, b) => d >= a && d <= b;
+
+/* ---------- Suppliers and balances ---------- */
+function allSuppliers(){
+  const set = new Set([...data.suppliers, ...data.bills.map(b=>b.vendor), ...data.payments.map(p=>p.vendor)]);
+  return [...set].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+}
+function balancesAsOf(asOf){
+  const out = {};
+  const get = v => (out[v] ||= {billed:0, paid:0});
+  data.bills.forEach(b => { if (b.date <= asOf) get(b.vendor).billed += num(b.amount); });
+  data.expenses.forEach(e => { if (e.credit && e.supplier && e.date <= asOf) get(e.supplier).billed += num(e.amount); });
+  data.payments.forEach(p => { if (p.date <= asOf) get(p.vendor).paid += num(p.amount); });
+  Object.keys(out).forEach(v => out[v].outstanding = rd2(out[v].billed - out[v].paid));
+  return out;
+}
+
+/* ---------- Render: working date ---------- */
+function render(){
+  const d = workDate();
+  document.querySelectorAll(".dl").forEach(el => el.textContent = fmtDate(d));
+
+  /* Form lists */
+  if (!$("ex_cat").options.length) $("ex_cat").innerHTML = CATS.map(c => `<option>${c}</option>`).join("");
+  if (!$("ex_cat").dataset.set) { $("ex_cat").value = CATS.includes(prefs.cat) ? prefs.cat : CATS[0]; $("ex_cat").dataset.set = 1; }
+  const sups = allSuppliers();
+  fillPick("ex_item", data.items, "Choose an item", null);
+  fillPick("ex_supplier", sups, "Choose a supplier", prefs.supplier);
+
+  /* Expenses for the working date */
+  const all = data.expenses.filter(e => e.date === d);
+  const list = all.filter(e => e.category !== "Salaries");
+  const spent = list.reduce((a,e) => a + num(e.amount), 0);
+  const salToday = all.filter(e => e.category === "Salaries").reduce((a,e) => a + num(e.amount), 0);
+  $("sSpent").textContent = inr(spent + salToday);
+  $("sCount").textContent = salToday
+    ? `Includes ${inr(salToday)} in salaries`
+    : `${list.length} entr${list.length===1?"y":"ies"}`;
+  $("salNote").textContent = salToday
+    ? `Salaries paid on this date: ${inr(salToday)}. These are recorded on the Salary tab and are not listed here.`
+    : "";
+  $("expRows").innerHTML = list.length ? list.map(e => `<tr>
+      <td><span class="pill">${esc(e.category)}</span></td>
+      <td>${esc(e.item||"—")}</td><td>${qtyText([e]) || "—"}</td><td>${esc(e.supplier||"—")}${e.credit ? ' <span class="pill">Owed</span>' : ""}</td><td>${esc(e.notes||"")}</td>
+      <td class="num">${inr(e.amount)}</td>
+      <td><button class="btn danger" onclick="deleteExpense('${e.id}')">Delete</button></td></tr>`).join("")
+    + `<tr><td colspan="5"><b>Total (salaries shown separately)</b></td><td class="num"><b>${inr(spent)}</b></td><td></td></tr>`
+    : `<tr><td colspan="7" class="empty">No expenses recorded for this date yet.</td></tr>`;
+
+  /* Cash */
+  const c = data.cash[d];
+  $("sCash").textContent = c ? inr(c.close) : "—";
+  $("sCashNote").textContent = c ? "Saved for this date" : "Not entered yet";
+  if (document.activeElement !== $("c_close")) $("c_close").value = c ? c.close : "";
+
+  /* Suppliers */
+  const bal = balancesAsOf(d);
+  const owed = sups.reduce((a,n) => a + (bal[n] ? bal[n].outstanding : 0), 0);
+  $("sOwed").textContent = inr(owed);
+  $("p_vendor").innerHTML = sups.length
+    ? sups.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("")
+    : `<option value="">Add a supplier bill first</option>`;
+  $("vendorRows").innerHTML = sups.length ? sups.map(v => {
+      const b = bal[v] || {billed:0, paid:0, outstanding:0};
+      return `<tr><td>${esc(v)}</td><td class="num">${inr(b.billed)}</td><td class="num">${inr(b.paid)}</td>
+        <td class="num ${b.outstanding>0?"neg":""}"><b>${inr(b.outstanding)}</b></td>
+        <td><button class="btn danger" onclick="removeSupplier('${encodeURIComponent(v)}')">Delete</button></td></tr>`;
+    }).join("")
+    : `<tr><td colspan="5" class="empty">No suppliers yet.</td></tr>`;
+  const recs = [
+    ...data.bills.map(b => ({id:b.id, kind:"bill", date:b.date, vendor:b.vendor, amount:b.amount, label:"Bill"})),
+    ...data.expenses.filter(e => e.credit && e.supplier).map(e => ({id:e.id, kind:"purchase", date:e.date, vendor:e.supplier, amount:e.amount, label:"Owed purchase"})),
+    ...data.payments.map(p => ({id:p.id, kind:"payment", date:p.date, vendor:p.vendor, amount:p.amount, label:"Payment"}))
+  ].sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  $("recRows").innerHTML = recs.length ? recs.map(r => `<tr><td>${fmtDate(r.date)}</td><td>${esc(r.vendor)}</td>
+      <td><span class="pill">${r.label}</span></td><td class="num">${inr(r.amount)}</td>
+      <td><button class="btn danger" onclick="deleteRecord('${r.kind}','${r.id}')">Delete</button></td></tr>`).join("")
+    : `<tr><td colspan="5" class="empty">No bills or payments yet.</td></tr>`;
+
+  /* Report filter dropdowns (keep current choice) */
+  const ri = $("rItem"), rs = $("rSupplier");
+  const keepI = ri.value, keepS = rs.value;
+  ri.innerHTML = `<option value="">All items</option>` + data.items.map(i => `<option>${esc(i)}</option>`).join("");
+  rs.innerHTML = `<option value="">All suppliers</option>` + sups.map(s => `<option>${esc(s)}</option>`).join("");
+  ri.value = keepI; rs.value = keepS;
+
+  if (!$("rFrom").value) presetRange("thisMonth", true);
+  renderReport();
+  renderPayroll();
+}
+
+/* Total quantity of a list of expenses, e.g. "12 kg". Mixed units are shown as "mixed units". */
+function qtyText(list){
+  const withQ = list.filter(e => num(e.qty) > 0);
+  if (!withQ.length) return null;
+  const units = [...new Set(withQ.map(e => e.unit || ""))];
+  const total = rd2(withQ.reduce((a,e) => a + num(e.qty), 0));
+  const u = units.length === 1 ? units[0] : "mixed units";
+  return `${total}${u ? " " + u : ""}`;
+}
+
+/* ---------- Reports ---------- */
+function presetRange(which, silent){
+  const now = new Date();
+  let a, b;
+  if (which === "today") { a = todayISO(); b = a; }
+  if (which === "week") { b = todayISO(); a = iso(new Date(now.getTime() - 6*86400000)); }
+  if (which === "thisMonth") { a = iso(new Date(now.getFullYear(), now.getMonth(), 1)); b = todayISO(); }
+  if (which === "lastMonth") {
+    a = iso(new Date(now.getFullYear(), now.getMonth()-1, 1));
+    b = iso(new Date(now.getFullYear(), now.getMonth(), 0));
+  }
+  $("rFrom").value = a; $("rTo").value = b;
+  $("rMonth").value = a.slice(0,7);
+  if (!silent) renderReport();
+}
+function monthPicked(){
+  const m = $("rMonth").value; if (!m) return;
+  const [y, mo] = m.split("-").map(Number);
+  $("rFrom").value = iso(new Date(y, mo-1, 1));
+  $("rTo").value = iso(new Date(y, mo, 0));
+  renderReport();
+}
+
+function reportData(){
+  const a = $("rFrom").value, b = $("rTo").value;
+  if (!a || !b || a > b) return null;
+  const fi = $("rItem").value, fs = $("rSupplier").value;
+  const match = x => (!fi || x.item === fi) && (!fs || x.supplier === fs);
+  const exps = data.expenses.filter(e => inRange(e.date, a, b) && match(e));
+  const bills = fi ? [] : data.bills.filter(x => inRange(x.date, a, b) && (!fs || x.vendor === fs));
+  const pays = fi ? [] : data.payments.filter(x => inRange(x.date, a, b) && (!fs || x.vendor === fs));
+  const filtered = !!(fi || fs);
+
+  const sum = (arr, f) => arr.reduce((s,x) => s + num(f(x)), 0);
+  const group = (arr, keyFn) => {
+    const g = {};
+    arr.forEach(e => { const k = keyFn(e); g[k] = (g[k]||0) + num(e.amount); });
+    return g;
+  };
+
+  const days = {};
+  exps.forEach(e => { days[e.date] ||= {exp:0, cash:null}; days[e.date].exp += num(e.amount); });
+  if (!filtered) Object.keys(data.cash).forEach(d => {
+    if (inRange(d,a,b)) { days[d] ||= {exp:0, cash:null}; days[d].cash = data.cash[d].close; }
+  });
+
+  let bal = balancesAsOf(b);
+  if (fs) bal = { [fs]: bal[fs] || {billed:0, paid:0, outstanding:0} };
+
+  return { a, b, fi, fs, filtered, exps, bills, pays, days,
+    byType: group(exps, e => e.category),
+    byItem: group(exps, e => e.item || "No item given"),
+    bySupplier: group(exps, e => e.supplier || (e.category === "Salaries" ? "Staff salaries" : "No supplier given")),
+    totalExp: sum(exps, e => e.amount),
+    totalPaid: sum(pays, p => p.amount),
+    bal };
+}
+
+function renderReport(){
+  const r = reportData();
+  if (!r) {
+    $("rStats").innerHTML = `<div class="empty" style="grid-column:1/-1">Pick a start date that is before the end date.</div>`;
+    $("rSummary").textContent = ""; return;
+  }
+  const what = r.fi || "All items";
+  const who = r.fs || "All suppliers";
+  $("rSummary").textContent = `${what} · ${who} · ${fmtDate(r.a)} to ${fmtDate(r.b)}`;
+
+  const owedEnd = Object.values(r.bal).reduce((s,v)=>s+(v.outstanding||0),0);
+  $("rStats").innerHTML = `
+    <div class="stat"><div class="l">${r.fi ? esc(r.fi) + " spent" : "Total spent"}</div><div class="v brand">${inr(r.totalExp)}</div><div class="s">${r.exps.length} entr${r.exps.length===1?"y":"ies"}</div></div>
+    ${r.fi ? `<div class="stat"><div class="l">Quantity bought</div><div class="v">${qtyText(r.exps) || "—"}</div><div class="s">${esc(r.fi)}</div></div>` : ""}
+    <div class="stat"><div class="l">Paid to suppliers</div><div class="v">${inr(r.totalPaid)}</div></div>
+    <div class="stat"><div class="l">Still to pay at end date</div><div class="v neg">${inr(owedEnd)}</div><div class="s">as of ${fmtDate(r.b)}</div></div>`;
+
+  /* Breakdown: by supplier when an item is chosen, otherwise by item */
+  const breakKey = r.fi ? "bySupplier" : "byItem";
+  $("rBreakHead").textContent = r.fi ? `By supplier for ${r.fi}` : "By item";
+  $("rBreakCol").textContent = r.fi ? "Supplier" : "Item";
+  const brows = Object.keys(r[breakKey]).sort((x,y) => r[breakKey][y] - r[breakKey][x]);
+  const keyOf = e => r.fi ? (e.supplier || "No supplier given") : (e.item || "No item given");
+  $("rBreak").innerHTML = brows.length
+    ? brows.map(k => `<tr><td>${esc(k)}</td><td class="num">${inr(r[breakKey][k])}</td>
+        <td class="num">${qtyText(r.exps.filter(e => keyOf(e) === k)) || "—"}</td></tr>`).join("")
+      + `<tr><td><b>Combined total</b></td><td class="num"><b>${inr(r.totalExp)}</b></td>
+        <td class="num"><b>${r.fi ? (qtyText(r.exps) || "—") : "—"}</b></td></tr>`
+    : `<tr><td colspan="3" class="empty">No expenses in this range.</td></tr>`;
+
+  const crows = Object.keys(r.byType).sort((x,y) => r.byType[y] - r.byType[x]);
+  $("rCats").innerHTML = crows.length ? crows.map(c => `<tr><td>${esc(c)}</td><td class="num">${inr(r.byType[c])}</td></tr>`).join("")
+    : `<tr><td colspan="2" class="empty">No expenses in this range.</td></tr>`;
+
+  /* Individual expenses, newest first */
+  const sorted = [...r.exps].sort((x,y) => x.date < y.date ? 1 : x.date > y.date ? -1 : 0);
+  $("rEntries").innerHTML = sorted.length ? sorted.map(e => `<tr>
+      <td>${fmtDate(e.date)}</td><td>${esc(e.item||"—")}</td><td>${qtyText([e]) || "—"}</td><td>${esc(e.supplier||"—")}</td>
+      <td>${esc(e.category)}</td><td>${esc(e.notes||"")}</td><td class="num">${inr(e.amount)}</td></tr>`).join("")
+    + `<tr><td colspan="6"><b>Total</b></td><td class="num"><b>${inr(r.totalExp)}</b></td></tr>`
+    : `<tr><td colspan="7" class="empty">No individual expenses in this range.</td></tr>`;
+
+  const names = Object.keys(r.bal).sort((a,b)=>a.localeCompare(b));
+  $("rVendors").innerHTML = names.length ? names.map(v => `<tr><td>${esc(v)}</td>
+      <td class="num ${r.bal[v].outstanding>0?"neg":""}">${inr(r.bal[v].outstanding)}</td></tr>`).join("")
+    : `<tr><td colspan="2" class="empty">No supplier activity yet.</td></tr>`;
+
+  const dayKeys = Object.keys(r.days).sort();
+  $("rDays").innerHTML = dayKeys.length ? dayKeys.map(d => `<tr><td>${fmtDate(d)}</td>
+      <td class="num">${r.days[d].exp ? inr(r.days[d].exp) : "—"}</td>
+      <td class="num">${r.days[d].cash !== null ? inr(r.days[d].cash) : "—"}</td></tr>`).join("")
+    : `<tr><td colspan="3" class="empty">No activity in this range.</td></tr>`;
+}
+
+/* ---------- CSV export (respects the item and supplier filters) ---------- */
+function exportCSV(){
+  const r = reportData();
+  if (!r) { toast("Pick a start date that is before the end date"); return; }
+  const q = s => `"${String(s ?? "").replace(/"/g,'""')}"`;
+  const rows = [["Date","Type","Item","Supplier","Note","Amount","Quantity","Unit"]];
+  r.exps.forEach(e => rows.push([e.date,"Expense",e.item,e.supplier,e.notes,rd2(e.amount),e.qty||"",e.unit||""]));
+  if (!r.filtered) {
+    r.bills.forEach(b => rows.push([b.date,"Supplier bill","",b.vendor,"",rd2(b.amount)]));
+    r.pays.forEach(p => rows.push([p.date,"Supplier payment","",p.vendor,"",rd2(p.amount)]));
+    Object.keys(r.days).forEach(d => { if (r.days[d].cash !== null) rows.push([d,"Cash at closing","","","",rd2(r.days[d].cash)]); });
+  }
+  rows.forEach(row => { while (row.length < 8) row.push(""); });
+  rows.sort((x,y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
+  const csv = rows.map(row => row.map(q).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  const a = document.createElement("a");
+  const tag = [r.fi, r.fs].filter(Boolean).join("_").replace(/\s+/g,"-") || "all";
+  a.href = url; a.download = `mr-pintu_${tag}_${r.a}_to_${r.b}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- Actions ---------- */
+/* Value chosen in a dropdown, or the typed name if "+ Add new" is picked */
+function pickVal(id){
+  const v = $(id).value;
+  return v === "__new__" ? $(id + "_new").value.trim() : v;
+}
+function saveExpense(){
+  const amt = parseAmt($("ex_amt").value);
+  if (!(amt > 0)) { toast("Please type an amount greater than zero"); return; }
+  const cat = $("ex_cat").value;
+  const itemName = pickVal("ex_item");
+  const supName = pickVal("ex_supplier");
+  if (cat === "Raw materials" && !itemName) { toast("Choose an item, or pick + Add new to type one"); return; }
+  if (($("ex_item").value === "__new__" && !itemName) || ($("ex_supplier").value === "__new__" && !supName)) {
+    toast("Type the new name, or pick one from the list"); return;
+  }
+  const qtyRaw = $("ex_qty").value.trim();
+  const qty = qtyRaw ? parseAmt(qtyRaw) : null;
+  if (qtyRaw && !(qty > 0)) { toast("Please type a quantity greater than zero, or leave it empty"); return; }
+  const unit = $("ex_unit").value;
+  const credit = $("ex_pay").value === "credit";
+  if (credit && !supName) { toast("Choose the supplier this is owed to, or pick Paid now"); return; }
+  const item = canon(data.items, itemName);
+  const supplier = canon(data.suppliers, supName);
+  data.expenses.push({ id: uid(), date: workDate(), category: cat, amount: amt,
+    item, supplier, qty: qty || null, unit, credit, notes: $("ex_note").value.trim() });
+  prefs.cat = cat; prefs.supplier = supplier; savePrefs();
+  $("ex_item").value = ""; $("ex_item_new").value = ""; $("ex_qty").value = "";
+  $("ex_amt").value = ""; $("ex_note").value = "";
+  save(); render();
+  $("ex_supplier").value = supplier; $("ex_supplier_new").value = ""; toggleNew("ex_supplier");
+  flash("savedEx");
+}
+function deleteExpense(id){
+  if (!confirm("Delete this expense?")) return;
+  data.expenses = data.expenses.filter(e => e.id !== id);
+  data.salary = data.salary.filter(x => x.expenseId !== id);
+  save(); render(); toast("Expense deleted");
+}
+function saveCash(){
+  const v = parseAmt($("c_close").value);
+  if (isNaN(v)) { toast("Please type the cash counted"); return; }
+  data.cash[workDate()] = { close: v };
+  save(); render(); flash("savedCash");
+}
+function addPayment(){
+  const vendor = $("p_vendor").value;
+  const amt = parseAmt($("p_amt").value);
+  if (!vendor) { toast("Add a supplier bill first"); return; }
+  if (!(amt > 0)) { toast("Please type an amount greater than zero"); return; }
+  data.payments.push({ id: uid(), date: workDate(), vendor, amount: amt });
+  $("p_amt").value = "";
+  save(); render(); flash("savedPay");
+}
+function removeSupplier(enc){
+  const v = decodeURIComponent(enc);
+  if (!confirm(`Delete supplier ${v} and all its bills and payments?`)) return;
+  data.suppliers = data.suppliers.filter(x => x !== v);
+  data.bills = data.bills.filter(b => b.vendor !== v);
+  data.payments = data.payments.filter(p => p.vendor !== v);
+  save(); render(); toast("Supplier deleted");
+}
+
+
+/* ---------- Tabs ---------- */
+/* Opens a tab and places the cursor in its first field */
+function quickGo(tab, focusId){
+  showTab(tab);
+  if (focusId) setTimeout(() => { const el = $(focusId); if (el) el.focus(); }, 60);
+}
+function showTab(name){
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+  document.querySelectorAll(".tabbtn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  window.scrollTo({top:0});
+}
+
+/* ---------- Payroll ---------- */
+const ATT = {"1":"Present", "0.5":"Half day", "0":"Absent"};
+const activeStaff = () => data.staff.filter(x => x.active).sort((a,b) => a.name.localeCompare(b.name));
+const staffName = id => (data.staff.find(x => x.id === id) || {}).name || "Removed staff";
+const payMonth = () => $("pr_month").value || todayISO().slice(0,7);
+
+function addStaff(){
+  const name = $("st_name").value.trim().replace(/\s+/g, " ");
+  const rate = parseAmt($("st_rate").value);
+  if (!name) { toast("Please type the staff member's name"); return; }
+  if (!(rate > 0)) { toast("Please type the pay per day"); return; }
+  data.staff.push({ id: uid(), name, rate, active: true });
+  $("st_name").value = ""; $("st_rate").value = "";
+  save(); render(); flash("savedStaff");
+}
+function removeStaff(id){
+  if (!confirm("Hide this person from the staff list? Their past records are kept and you can restore them later.")) return;
+  const st = data.staff.find(x => x.id === id);
+  if (st) st.active = false;
+  save(); render(); toast("Staff hidden");
+}
+function restoreStaff(id){
+  const st = data.staff.find(x => x.id === id);
+  if (st) st.active = true;
+  save(); render(); toast("Staff restored");
+}
+function deleteStaff(id){
+  const st = data.staff.find(x => x.id === id);
+  if (!st) return;
+  if (!confirm(`Delete ${st.name} permanently? This also removes their attendance and all salary payments, and the matching Salaries expenses. This cannot be undone.`)) return;
+  const pays = data.salary.filter(x => x.staffId === id);
+  const expIds = new Set(pays.map(x => x.expenseId));
+  data.expenses = data.expenses.filter(e => !expIds.has(e.id));
+  data.salary = data.salary.filter(x => x.staffId !== id);
+  data.staff = data.staff.filter(x => x.id !== id);
+  Object.keys(data.attendance).forEach(d => {
+    delete data.attendance[d][id];
+    if (!Object.keys(data.attendance[d]).length) delete data.attendance[d];
+  });
+  save(); render(); toast("Staff deleted");
+}
+function setAtt(id, val){
+  const d = workDate();
+  data.attendance[d] ||= {};
+  if (val === "") delete data.attendance[d][id]; else data.attendance[d][id] = Number(val);
+  save(); render();
+}
+function markAllPresent(){
+  const d = workDate();
+  data.attendance[d] ||= {};
+  activeStaff().forEach(x => data.attendance[d][x.id] = 1);
+  save(); render(); toast("Everyone marked present");
+}
+function daysWorked(id, m){
+  let total = 0;
+  Object.keys(data.attendance).forEach(d => {
+    if (d.startsWith(m) && data.attendance[d][id] !== undefined) total += Number(data.attendance[d][id]);
+  });
+  return total;
+}
+function paidThisMonth(id, m){
+  return data.salary.filter(x => x.staffId === id && x.date.startsWith(m)).reduce((a,x) => a + num(x.amount), 0);
+}
+function dueFor(id, m){
+  const st = data.staff.find(x => x.id === id);
+  if (!st) return 0;
+  return rd2(daysWorked(id, m) * st.rate - paidThisMonth(id, m));
+}
+function fillDue(){
+  const id = $("pay_staff").value;
+  if (!id) return;
+  const due = Math.max(0, dueFor(id, workDate().slice(0,7)));
+  $("pay_amt").value = due ? String(due) : "";
+}
+function savePayment(){
+  const id = $("pay_staff").value;
+  const amt = parseAmt($("pay_amt").value);
+  if (!id) { toast("Please choose a staff member"); return; }
+  if (!(amt > 0)) { toast("Please type an amount greater than zero"); return; }
+  const d = workDate();
+  const exp = { id: uid(), date: d, category: "Salaries", amount: amt, item: "Salary: " + staffName(id), supplier: "",
+    notes: "" };
+  data.expenses.push(exp);
+  data.salary.push({ id: uid(), date: d, staffId: id, amount: amt, expenseId: exp.id });
+  $("pay_amt").value = "";
+  save(); render(); flash("savedSal");
+}
+function deletePayment(id){
+  if (!confirm("Delete this salary payment? It will also be removed from expenses.")) return;
+  const rec = data.salary.find(x => x.id === id);
+  if (rec) data.expenses = data.expenses.filter(e => e.id !== rec.expenseId);
+  data.salary = data.salary.filter(x => x.id !== id);
+  save(); render(); toast("Salary payment deleted");
+}
+function renderPayroll(){
+  const d = workDate(), m = payMonth();
+  const act = activeStaff();
+
+  /* Attendance for the working date */
+  const attToday = data.attendance[d] || {};
+  $("attRows").innerHTML = act.length ? act.map(x => {
+      const v = attToday[x.id] === undefined ? "" : String(attToday[x.id]);
+      return `<tr><td>${esc(x.name)}</td><td style="width:45%">
+        <select onchange="setAtt('${x.id}', this.value)">
+          <option value="" ${v===""?"selected":""}>Not marked yet</option>
+          <option value="1" ${v==="1"?"selected":""}>Present</option>
+          <option value="0.5" ${v==="0.5"?"selected":""}>Half day</option>
+          <option value="0" ${v==="0"?"selected":""}>Absent</option>
+        </select></td></tr>`;
+    }).join("")
+    : `<tr><td class="empty">No staff yet. Add staff above.</td></tr>`;
+
+  /* Monthly payroll */
+  let tEarn = 0, tPaid = 0, tDue = 0;
+  $("payRows").innerHTML = act.length ? act.map(x => {
+      const days = daysWorked(x.id, m);
+      const earned = rd2(days * x.rate), paid = paidThisMonth(x.id, m), due = rd2(earned - paid);
+      tEarn += earned; tPaid += paid; tDue += due;
+      return `<tr><td>${esc(x.name)}</td><td class="num">${inr(x.rate)}</td><td class="num">${days}</td>
+        <td class="num">${inr(earned)}</td><td class="num">${inr(paid)}</td>
+        <td class="num ${due>0?"neg":""}"><b>${inr(due)}</b></td><td></td></tr>`;
+    }).join("")
+      + `<tr><td colspan="3"><b>Total</b></td><td class="num"><b>${inr(tEarn)}</b></td><td class="num"><b>${inr(tPaid)}</b></td><td class="num"><b>${inr(tDue)}</b></td><td></td></tr>`
+    : `<tr><td colspan="7" class="empty">No staff yet.</td></tr>`;
+
+  /* Pay dropdown */
+  const cur = $("pay_staff").value;
+  $("pay_staff").innerHTML = `<option value="">Choose a staff member</option>` + act.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+  if (act.some(x => x.id === cur)) $("pay_staff").value = cur;
+
+  /* Payment history for the month */
+  const hist = [...data.salary].sort((a,b) => a.date < b.date ? 1 : -1);
+  $("payHist").innerHTML = hist.length ? hist.map(x => `<tr><td>${fmtDate(x.date)}</td><td>${esc(staffName(x.staffId))}</td>
+      <td class="num">${inr(x.amount)}</td><td><button class="btn danger" onclick="deletePayment('${x.id}')">Delete</button></td></tr>`).join("")
+    : `<tr><td colspan="4" class="empty">No salary payments yet.</td></tr>`;
+
+  /* Staff list */
+  $("stRows").innerHTML = act.length ? act.map(x => `<tr><td>${esc(x.name)}</td><td class="num">${inr(x.rate)}</td>
+      <td><button class="btn ghost" onclick="removeStaff('${x.id}')">Hide</button> <button class="btn danger" onclick="deleteStaff('${x.id}')">Delete</button></td></tr>`).join("")
+    : `<tr><td colspan="3" class="empty">No staff yet.</td></tr>`;
+  const hidden = data.staff.filter(x => !x.active).sort((a,b) => a.name.localeCompare(b.name));
+  $("hidRows").innerHTML = hidden.length ? hidden.map(x => `<tr><td>${esc(x.name)}</td><td class="num">${inr(x.rate)}</td>
+      <td><button class="btn ghost" onclick="restoreStaff('${x.id}')">Restore</button> <button class="btn danger" onclick="deleteStaff('${x.id}')">Delete</button></td></tr>`).join("")
+    : `<tr><td colspan="3" class="empty">No hidden staff.</td></tr>`;
+}
+
+function deleteRecord(kind, id){
+  const names = {bill:"bill", purchase:"purchase", payment:"payment"};
+  if (!confirm("Delete this " + names[kind] + "?")) return;
+  if (kind === "bill") data.bills = data.bills.filter(b => b.id !== id);
+  else if (kind === "purchase") {
+    data.expenses = data.expenses.filter(e => e.id !== id);
+    data.salary = data.salary.filter(x => x.expenseId !== id);
+  }
+  else data.payments = data.payments.filter(p => p.id !== id);
+  save(); render(); toast("Deleted");
+}
+
+/* ---------- Backup ---------- */
+const EMPTY = {expenses:[], cash:{}, bills:[], payments:[], suppliers:[], items:[], staff:[], attendance:{}, salary:[]};
+function exportBackup(){
+  const payload = { app: "mr-pintu-expense-tracker", exportedAt: new Date().toISOString(), data };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = `mr-pintu-backup_${todayISO()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  backupMsg("Backup file downloaded.", false);
+}
+let restorePending = false;
+function backupMsg(text, bad){
+  const el = $("backupMsg");
+  el.textContent = text;
+  el.style.color = bad ? "var(--red)" : "var(--green)";
+}
+function importBackup(){
+  const f = $("importFile").files[0];
+  if (!f) { backupMsg("Choose a backup file first.", true); return; }
+  if (!restorePending) {
+    restorePending = true;
+    backupMsg("Click \"Restore backup\" once more to replace all current data with this file.", true);
+    return;
+  }
+  restorePending = false;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let incoming;
+    try {
+      const obj = JSON.parse(reader.result);
+      incoming = obj.data || obj;
+      if (!incoming || !Array.isArray(incoming.expenses)) throw new Error("bad");
+    } catch (e) { backupMsg("That file is not a valid Mr Pintu backup.", true); return; }
+    data = Object.assign({}, EMPTY, incoming);
+    data.expenses.forEach(x => { if (x.payee && !x.supplier) x.supplier = x.payee; });
+    save(); $("importFile").value = ""; render();
+    backupMsg("Backup restored.", false);
+  };
+  reader.readAsText(f);
+}
+function wipeAll(){
+  const typed = $("wipeText").value.trim().toUpperCase();
+  if (typed !== "DELETE") { backupMsg("Type DELETE in the box above to confirm.", true); return; }
+  data = JSON.parse(JSON.stringify(EMPTY));
+  save(); $("wipeText").value = ""; render();
+  backupMsg("All data on this device has been deleted.", false);
+}
+
+/* ---------- Start ---------- */
+$("workDate").value = todayISO();
+$("pr_month").value = todayISO().slice(0,7);
+render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+}
+</script>
+</body>
+</html>
